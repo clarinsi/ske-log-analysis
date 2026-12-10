@@ -23,4 +23,4 @@ The [`pipeline/`](pipeline/) folder holds the scripts that produce the reports. 
 and how the numbers are defined. The raw logs and IP data are not part of this repository.
 
 To add a new year: run `python run.py <period>` in `pipeline/`, then copy
-`pipeline/site/<period>/index.html` and `pipeline/site/index.html` into the root of this repository.
+`pipeline/site/<period>/index.html`, `pipeline/site/index.html` and `pipeline/site/clarinsi-logo.png` into the root of this repository.

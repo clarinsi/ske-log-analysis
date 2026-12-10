@@ -61,15 +61,18 @@ for k, v in {'PERIOD_LABEL': label, 'START_LONG': long(s), 'END_LONG': long(e), 
 with open(os.path.join(CFG.SITE, 'index.html'), 'w', encoding='utf-8') as f:
     f.write(html)
 
-# Landing page listing all periods
-periods = sorted(os.path.basename(os.path.dirname(x)) for x in glob.glob(os.path.join(CFG.SITE_ROOT, '*', 'index.html')))
-items = '\n'.join(f'<li><a href="{p}/">{p}</a></li>' for p in periods)
-open(os.path.join(CFG.SITE_ROOT, 'index.html'), 'w', encoding='utf-8').write(f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NoSketchEngine at CLARIN.SI — usage reports</title>
-<style>body{{font-family:system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;color:#1f1f1c}}a{{color:#2f6fb3}}</style></head>
-<body><h1>NoSketchEngine at CLARIN.SI — usage reports</h1><p>One report per period (December to November).</p><ul>
-{items}
-</ul></body></html>
-""")
+# Landing page listing all periods (template: landing.html)
+periods = sorted((os.path.basename(os.path.dirname(x)) for x in glob.glob(os.path.join(CFG.SITE_ROOT, '*', 'index.html'))), reverse=True)
+items = []
+for i, p in enumerate(periods):
+    if p in CFG.PERIODS:
+        a, b = (D.date.fromisoformat(x) for x in CFG.PERIODS[p])
+        lab = f'{a:%B %Y} – {b:%B %Y}'
+    else:
+        lab = p
+    tag = 'latest' if i == 0 else p
+    items.append(f'    <li><a href="{p}/"><b>{lab}</b><span{" class=\"new\"" if i == 0 else ""}>{tag} →</span></a></li>')
+landing = open(os.path.join(CFG.HERE, 'landing.html'), encoding='utf-8').read().replace('{{REPORT_LIST}}', '\n'.join(items))
+open(os.path.join(CFG.SITE_ROOT, 'index.html'), 'w', encoding='utf-8').write(landing)
+shutil.copyfile(os.path.join(CFG.HERE, 'clarinsi-logo.png'), os.path.join(CFG.SITE_ROOT, 'clarinsi-logo.png'))
 print(f'  report written to {CFG.SITE}')

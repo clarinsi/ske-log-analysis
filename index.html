@@ -1,8 +1,63 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NoSketchEngine at CLARIN.SI — usage reports</title>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;color:#1f1f1c}a{color:#2f6fb3}</style></head>
-<body><h1>NoSketchEngine at CLARIN.SI — usage reports</h1><p>One report per period (December to November).</p><ul>
-<li><a href="2024-25/">2024-25</a></li>
-<li><a href="2025-26/">2025-26</a></li>
-</ul></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLARIN.SI concordancer usage reports</title>
+<style>
+:root{--fg:#1f1f1c;--muted:#6b6a65;--bg:#ffffff;--panel:#f6f5f1;--line:#e3e1da;--accent:#1f3f73}
+@media (prefers-color-scheme: dark){:root{--fg:#ecebe6;--muted:#a3a19a;--bg:#1c1c1a;--panel:#262624;--line:#3a3936;--accent:#8fb3ea}}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:40px 22px 56px}
+.logo{display:inline-block;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:28px}
+.logo img{display:block;height:64px;width:auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:32px;line-height:1.2;margin:0 0 14px}
+p{margin:0 0 14px;max-width:44em}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+h2{font-size:19px;font-weight:600;margin:34px 0 12px}
+.reports{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.reports a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-decoration:none;color:var(--fg)}
+.reports a:hover{border-color:var(--accent)}
+.reports b{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:21px}
+.reports span{color:var(--muted);font-size:14px;white-space:nowrap}
+.reports .new{color:var(--accent)}
+ul.what{padding-left:20px;margin:0 0 14px}
+ul.what li{margin:3px 0}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="https://www.clarin.si/" title="CLARIN.SI"><img src="clarinsi-logo.png" alt="CLARIN.SI"></a>
+  <h1>How our concordancers are used</h1>
+  <p>Yearly usage reports for the <a href="https://www.clarin.si/ske/">CLARIN.SI NoSketchEngine</a> concordancer.
+    Each report covers one year, from 1 December of the previous year to 30 November,
+    and is built from the service's access logs.</p>
+  <p>The aim is to give insight into how our concordancers are used: which corpora people search and how,
+    who uses them through the web interface and who through scripts, where users come from, when they work,
+    and how reliable the service has been.</p>
+  <ul class="what">
+    <li>queries per day and month, web interface vs. scripts (API)</li>
+    <li>most queried corpora, corpus types and languages; Slovenian vs. other South Slavic corpora</li>
+    <li>kinds of queries (simple, CQL, lemma …), CQL attributes, follow-up filters and sorts</li>
+    <li>users' countries, with a world map and a country × corpus-language heat map</li>
+    <li>time of day and week, and detected outages</li>
+  </ul>
+  <p class="muted">The reports show aggregated numbers only. They will be extended with further analyses over time,
+    developed with the help of Claude (Anthropic).</p>
+
+  <h2>Reports</h2>
+  <ul class="reports">
+    <li><a href="2025-26/"><b>December 2025 – November 2026</b><span class="new">latest →</span></a></li>
+    <li><a href="2024-25/"><b>December 2024 – November 2025</b><span>2024-25 →</span></a></li>
+  </ul>
+
+  <footer>
+    CLARIN.SI, the Slovenian research infrastructure for language resources and technology ·
+    <a href="https://www.clarin.si/">www.clarin.si</a> ·
+    Code and method: <a href="https://github.com/clarinsi/ske-log-analysis">github.com/clarinsi/ske-log-analysis</a>
+  </footer>
+</main>
+</body>
+</html>
