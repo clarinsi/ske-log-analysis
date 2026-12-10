@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoSketchEngine at CLARIN.SI — usage, {{PERIOD_LABEL}}</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --color-fg:#1f1f1c; --color-fg-muted:#6b6a65; --color-bg:#ffffff; --color-panel:#f6f5f1; --color-border-line:#e3e1da;
+  --color-ok:#2f7d4f; --color-warn:#b7791f; --color-bad:#c0392b;
+  --cds-font-size-caption:12.5px; --cds-font-size-body:15px; --cds-font-size-heading:19px; --cds-font-size-title:30px; --cds-font-weight-medium:600;
+  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:20px; --cds-gap-xl:36px;
+  --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:16px; --cds-radius:8px;
+  --cds-chart-muted:#c9c6bd; --cds-chart-status-critical:#d64545; --cds-chart-grid:#eceae4; --cds-chart-axis:#c9c6bd; --cds-chart-reference:#8a877f;
+  --cds-surface-popover:#ffffff; --cds-border:#dddad2; --cds-shadow-popover:0 4px 14px rgba(0,0,0,.12); --cds-text-secondary:#6b6a65;
+  --c0:#2f6fb3; --c1:#d9822b; --c2:#3a9a6b; --c3:#b4489a; --c4:#7a5cc4;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --color-fg:#ecebe6; --color-fg-muted:#a3a19a; --color-bg:#1c1c1a; --color-panel:#262624; --color-border-line:#3a3936;
+    --cds-chart-muted:#55534e; --cds-chart-grid:#33322f; --cds-chart-axis:#55534e; --cds-chart-reference:#8a877f;
+    --cds-surface-popover:#2a2a27; --cds-border:#45433f; --cds-text-secondary:#a3a19a;
+    --c0:#6ea8ea; --c1:#f0a253; --c2:#5cc08e; --c3:#d677bf; --c4:#a48ae6;
+  }
+}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);line-height:1.45}
+#dash-root{max-width:1180px;margin:0 auto;padding:28px 20px 48px}
+code{font-size:.92em}
+.dash-skeleton{color:transparent;background:var(--color-panel);border-radius:4px;min-height:1.2em;min-width:4em}
+.ns-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.ns-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.ns-sub{color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 0}
+.ns-lead{font-size:var(--cds-font-size-heading);line-height:1.4;margin:var(--cds-gap-sm) 0 0;max-width:62em}
+.ns-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.ns-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.ns-k{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.ns-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin-top:var(--cds-gap-xs);white-space:nowrap}
+.ns-n{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-top:var(--cds-gap-xs)}
+.ns-sec h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.ns-sec p.ns-d{color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md);max-width:62em}
+.ns-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:var(--cds-gap-lg)}
+.ns-grid2>div{min-width:0}
+.ns-chart{position:relative;width:100%;min-height:120px}
+.ns-chart svg{display:block;overflow:visible}
+.ns-chart .axis text,.ns-chart text.lbl{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.ns-chart .axis path,.ns-chart .axis line{stroke:var(--cds-chart-axis)}
+.ns-chart .grid line{stroke:var(--cds-chart-grid)}
+.ns-chart .grid path{display:none}
+.ns-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 9px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5;font-variant-numeric:tabular-nums}
+.ns-tip b{font-weight:var(--cds-font-weight-medium)}
+.ns-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-sm)}
+.ns-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ns-tw{overflow-x:auto}
+.ns-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.ns-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);border-bottom:1px solid var(--color-border-line);padding:6px 8px;white-space:nowrap;cursor:default}
+.ns-table td{border-bottom:1px solid var(--color-border-line);padding:5px 8px;vertical-align:top}
+.ns-table td.num,.ns-table th.num{text-align:right;white-space:nowrap}
+.ns-table th.sortable{cursor:pointer}
+.ns-table th.sortable:hover{color:var(--color-fg)}
+.ns-muted{color:var(--color-fg-muted)}
+.ns-bad{color:var(--color-bad)}
+.ns-row{display:flex;gap:var(--cds-gap-sm);align-items:center;flex-wrap:wrap;margin-bottom:var(--cds-gap-sm)}
+.ns-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:3px 10px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.ns-btn[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg)}
+.ns-notes summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.ns-notes li{margin:4px 0}
+.ns-foot{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-md)}
+.ns-foot a{color:inherit}
+</style>
+<script>
+/* Minimal stand-in for the Claude dashboard runtime: loads data/<id>.json and runs the drawings. */
+window.NSP = {start: '{{START}}', end: '{{END}}'};
+window.NSDATA = {{INLINE_DATA}};  /* all report data, so the page also works when opened from disk */
+window.dash = (function(){
+  const S = {}, draws = {}, calcs = {}; let ready = false;
+  const colors = ['var(--c0)', 'var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+  function data(id){
+    if (calcs[id]) {
+      const c = calcs[id], ins = c.inputs.map(i => S[i] || {status: 'loading', data: []});
+      if (ins.some(x => x.status === 'error')) return {status: 'error', data: null};
+      if (ins.some(x => x.status !== 'ok')) return {status: 'loading', data: null};
+      if (!c.cache) c.cache = c.fn(...ins.map(x => x.data));
+      return {status: 'ok', data: c.cache};
+    }
+    return S[id] || {status: 'loading', data: []};
+  }
+  function run(name){ document.querySelectorAll(`[data-draw="${name}"]`).forEach(el => { try { draws[name](el); } catch (e) { console.error('draw ' + name, e); } }); }
+  function draw(name, fn){ if (fn) { draws[name] = fn; if (ready) run(name); } else if (draws[name]) run(name); }
+  function calc(id, spec){ calcs[id] = spec; }
+  function start(){
+    const ids = new Set();
+    document.querySelectorAll('[data-source]').forEach(el => el.getAttribute('data-source').split(/\s+/).forEach(i => { if (i && !calcs[i]) ids.add(i); }));
+    Object.values(calcs).forEach(c => c.inputs.forEach(i => ids.add(i)));
+    Object.keys(draws).forEach(run);
+    const D0 = window.NSDATA || {};
+    Promise.all([...ids].map(id => D0[id] !== undefined ? Promise.resolve().then(() => { S[id] = {status: 'ok', data: D0[id]}; }) : fetch('data/' + id + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(d => { S[id] = {status: 'ok', data: d}; }).catch(() => { S[id] = {status: 'error', data: []}; })))
+      .then(() => { ready = true; Object.keys(draws).forEach(run); });
+    let w = window.innerWidth, t;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (window.innerWidth !== w) { w = window.innerWidth; Object.keys(draws).forEach(run); } }, 150); });
+  }
+  return {data, draw, calc, colors, start};
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<div class="ns-wrap">
+  <header id="top">
+    <h1 class="ns-title">NoSketchEngine at CLARIN.SI — usage, {{PERIOD_LABEL}}</h1>
+    <p class="ns-sub">Apache access logs, {{START_LONG}} – {{END_LONG}}. Web = the NoSketchEngine interface in a browser; API = scripts and programs calling run.cgi directly.{{DATA_NOTES}}</p>
+    <p class="ns-lead">Web users ran <b data-draw="lead-web" data-source="totals">—</b> queries in this period, about <b data-draw="lead-webday" data-source="totals">—</b> a day, while scripts ran <b data-draw="lead-api" data-source="totals">—</b>. The service was unavailable on <b data-draw="lead-out" data-source="totals">—</b> occasions, about <b data-draw="lead-outh" data-source="totals">—</b> hours in total.</p>
+  </header>
+
+  <section class="ns-tiles" id="kpis">
+    <div class="ns-card"><div class="ns-k">Web queries</div><div class="ns-v dash-skeleton" data-draw="k-web" data-source="totals"></div><div class="ns-n">browser interface, all tools</div></div>
+    <div class="ns-card"><div class="ns-k">Web queries per day</div><div class="ns-v dash-skeleton" data-draw="k-webday" data-source="totals"></div><div class="ns-n">average over {{DAYS}} days</div></div>
+    <div class="ns-card"><div class="ns-k">API / script queries</div><div class="ns-v dash-skeleton" data-draw="k-api" data-source="totals"></div><div class="ns-n">direct run.cgi calls</div></div>
+    <div class="ns-card"><div class="ns-k">Corpora queried on the web</div><div class="ns-v dash-skeleton" data-draw="k-corp" data-source="totals"></div><div class="ns-n">at least one web query</div></div>
+    <div class="ns-card"><div class="ns-k">Distinct web IPs</div><div class="ns-v dash-skeleton" data-draw="k-ips" data-source="location_summary"></div><div class="ns-n">from <span data-draw="k-ips-n" data-source="location_summary">—</span> countries</div></div>
+    <div class="ns-card"><div class="ns-k">Downtime detected</div><div class="ns-v dash-skeleton" data-draw="k-out" data-source="totals"></div><div class="ns-n">hours, across all outages</div></div>
+  </section>
+
+  <section class="ns-sec" id="daily">
+    <h2>Queries per day</h2>
+    <p class="ns-d">Each bar is one day of web queries; the line is the 7-day average. Red bands mark detected outages. API traffic is shown separately below because a few scripts send tens of thousands of queries a day.</p>
+    <div class="ns-legend"><span><i style="background:var(--cds-chart-muted)"></i>Web queries per day</span><span><i data-draw="lg0"></i>7-day average</span><span><i style="background:var(--cds-chart-status-critical);opacity:.35"></i>Outage</span></div>
+    <div class="ns-chart" style="min-height:260px" data-draw="daily-web" data-source="daily outages"></div>
+    <h2 style="margin-top:var(--cds-gap-lg)">API queries per day</h2>
+    <div class="ns-chart" style="min-height:170px" data-draw="daily-api" data-source="daily"></div>
+    <h2 style="margin-top:var(--cds-gap-lg)">Slovenian vs other South Slavic corpora (web)</h2>
+    <p class="ns-d">7-day average of web queries per day, split by the corpus's language. “Other South Slavic” is Croatian, Serbian, Bosnian, Montenegrin, Macedonian, Bulgarian and Serbo-Croatian corpora; “Other” is everything else, including multilingual corpora. Point at the chart for daily values, including API queries.</p>
+    <div class="ns-legend"><span><i data-draw="lgsl"></i>Slovenian</span><span><i data-draw="lgss"></i>Other South Slavic</span><span><i data-draw="lgot"></i>Other languages</span></div>
+    <div class="ns-chart" style="min-height:240px" data-draw="daily-lang" data-source="daily_langgroup"></div>
+    <div class="ns-tw" style="margin-top:var(--cds-gap-md)"><table class="ns-table" data-source="monthly_langgroup">
+      <thead><tr><th>Month</th><th class="num">Web: Slovenian</th><th class="num">Web: other South Slavic</th><th class="num">Web: other</th><th class="num">API: Slovenian</th><th class="num">API: other South Slavic</th><th class="num">API: other</th></tr></thead>
+      <tbody data-draw="langgroup-body"></tbody>
+    </table></div>
+  </section>
+
+  <section class="ns-sec" id="monthly">
+    <h2>By month</h2>
+    <div class="ns-tw"><table class="ns-table" data-source="monthly">
+      <thead><tr><th>Month</th><th class="num">Web queries</th><th class="num">Web / day</th><th class="num">API queries</th><th class="num">API / day</th><th class="num">Total</th></tr></thead>
+      <tbody data-draw="monthly-body"></tbody>
+    </table></div>
+  </section>
+
+  <section class="ns-sec" id="corpora">
+    <h2>Most queried corpora</h2>
+    <p class="ns-d">Queries per corpus across all tools. Click a column heading to sort. “CQL %” is the share of the corpus's web concordance queries written in CQL; “5xx” counts server errors (almost all 504 timeouts).</p>
+    <div class="ns-row"><span class="ns-muted">Show</span>
+      <button class="ns-btn" type="button" data-n="25" aria-pressed="true">Top 25</button>
+      <button class="ns-btn" type="button" data-n="60" aria-pressed="false">Top 60</button>
+      <button class="ns-btn" type="button" data-n="1000" aria-pressed="false">All</button>
+    </div>
+    <div class="ns-tw"><table class="ns-table" id="corpora-table" data-source="corpora">
+      <thead><tr>
+        <th class="sortable" data-sort="corpus">Corpus</th>
+        <th>Name</th>
+        <th class="sortable" data-sort="type">Type</th>
+        <th class="sortable" data-sort="language">Language</th>
+        <th class="num sortable" data-sort="web_queries">Web</th>
+        <th class="num">Web %</th>
+        <th class="num sortable" data-sort="api_queries">API</th>
+        <th class="num sortable" data-sort="web_cql_pct">CQL %</th>
+        <th class="num sortable" data-sort="web_days_active">Days used</th>
+        <th class="num sortable" data-sort="tokens_millions">Size (M tok.)</th>
+        <th class="num sortable" data-sort="timeouts_5xx">5xx</th>
+        <th class="num sortable" data-sort="web_countries">Countries</th>
+        <th>Top country (web)</th>
+      </tr></thead>
+      <tbody data-draw="corpora-body"></tbody>
+    </table></div>
+  </section>
+
+  <section class="ns-sec" id="types">
+    <h2>Queries by corpus type</h2>
+    <p class="ns-d">Corpus types are assigned from each corpus's name and description in the corpus list (the list itself has no type field). Shares are of all queries with a corpus in that channel.</p>
+    <div class="ns-row ns-view" role="group" aria-label="Corpora shown"><span class="ns-muted">Corpora:</span><button class="ns-btn" type="button" data-view="all" aria-pressed="true">All</button><button class="ns-btn" type="button" data-view="sl" aria-pressed="false">Slovenian</button><button class="ns-btn" type="button" data-view="southslav" aria-pressed="false">Other South Slavic</button></div>
+    <div class="ns-legend"><span><i data-draw="lgw"></i>Web</span><span><i data-draw="lga"></i>API</span></div>
+    <div class="ns-chart" style="min-height:380px" data-draw="types-chart" data-source="corpus_types"></div>
+    <div class="ns-tw" style="margin-top:var(--cds-gap-md)"><table class="ns-table" data-source="corpus_types">
+      <thead><tr><th>Type</th><th class="num">Web queries</th><th class="num">Web %</th><th class="num">API queries</th><th class="num">API %</th><th class="num">Corpora listed</th><th class="num">Queried on web</th></tr></thead>
+      <tbody data-draw="types-body"></tbody>
+    </table></div>
+  </section>
+
+  <section class="ns-sec" id="languages">
+    <h2>Queries by corpus language (web)</h2>
+    <p class="ns-d">Top 15 languages by web queries, from the corpus list's language field.</p>
+    <div class="ns-chart" style="min-height:330px" data-draw="lang-chart" data-source="languages"></div>
+  </section>
+
+  <section class="ns-sec" id="location">
+    <h2>Where queries come from</h2>
+    <p class="ns-d">Country of the client IP, matched to each request from the IP file by time and URL. <span data-draw="loc-matched" data-source="location_summary">—</span>% of queries were matched and <span data-draw="loc-known" data-source="location_summary">—</span>% have a known country. In this period, <span data-draw="loc-webips" data-source="location_summary">—</span> distinct IPs used the web interface from <span data-draw="loc-ctry" data-source="location_summary">—</span> countries, and <span data-draw="loc-apiips" data-source="location_summary">—</span> IPs sent script queries. An IP is only a rough stand-in for a user: one office can share an IP, and one person can use several.</p>
+    <h2 style="font-size:var(--cds-font-size-body)">Web use by country</h2>
+    <div class="ns-row" id="map-ctl" role="group" aria-label="Map options"><span class="ns-muted">Area:</span><button class="ns-btn" type="button" data-area="world" aria-pressed="true">World</button><button class="ns-btn" type="button" data-area="europe" aria-pressed="false">Europe</button><span class="ns-muted" style="margin-left:var(--cds-gap-md)">Measure:</span><button class="ns-btn" type="button" data-metric="web_queries" aria-pressed="true">Web queries</button><button class="ns-btn" type="button" data-metric="web_ips" aria-pressed="false">Web IPs</button></div>
+    <div class="ns-legend" data-draw="map-legend"></div>
+    <div class="ns-chart" style="min-height:360px" data-draw="world-map" data-source="countries world_countries"></div>
+    <p class="ns-d" style="margin-top:var(--cds-gap-sm)">Darker means more; the classes grow tenfold for queries and fivefold for IPs. Crimea is shown as part of Ukraine. Very small places (e.g. Gibraltar, Réunion, French Guiana) and addresses the IP database only places in “Europe” are not on the map but are in the table below. Map outlines: Natural Earth.</p>
+    <div class="ns-grid2">
+      <div><h2 style="font-size:var(--cds-font-size-body)">Top 15 countries, share of queries</h2>
+        <div class="ns-legend"><span><i data-draw="lgw4"></i>Web</span><span><i data-draw="lga4"></i>API</span></div>
+        <div class="ns-chart" style="min-height:420px" data-draw="ctry-chart" data-source="countries"></div></div>
+      <div><h2 style="font-size:var(--cds-font-size-body)">Distinct IPs per month</h2>
+        <div class="ns-legend"><span><i data-draw="lgw5"></i>Web IPs</span><span><i data-draw="lga5"></i>API IPs</span></div>
+        <div class="ns-chart" style="min-height:260px" data-draw="ips-chart" data-source="monthly_ips"></div></div>
+    </div>
+    <h2 style="font-size:var(--cds-font-size-body);margin-top:var(--cds-gap-lg)">Countries</h2>
+    <p class="ns-d">Top 30 countries by web queries. The “→” columns show where each country's web queries go: Slovenian, other South Slavic or other corpora. Top corpora lists up to three corpora for countries with at least 500 web queries, each with at least 5% of that country's queries. “Europe” is how the IP database labels addresses it can only place on the continent.</p>
+    <div class="ns-tw"><table class="ns-table" data-source="countries">
+      <thead><tr><th>Country</th><th class="num">Web queries</th><th class="num">Web %</th><th class="num">Web IPs</th><th class="num">API queries</th><th class="num">API IPs</th><th class="num">→ Slovenian %</th><th class="num">→ S. Slavic %</th><th class="num">→ Other %</th><th>Top corpora (web)</th></tr></thead>
+      <tbody data-draw="ctry-body"></tbody>
+    </table></div>
+    <h2 style="font-size:var(--cds-font-size-body);margin-top:var(--cds-gap-lg)">Client country × corpus language (web)</h2>
+    <p class="ns-d">Web queries by client country and corpus language. All South Slavic countries and all South Slavic corpus languages are listed first, followed by the 12 most active other countries and the 8 most queried other languages; everything else is grouped as “Other”. The rarely used Serbo-Croatian and mixed Bosnian/Croatian/Montenegrin/Serbian corpora are counted under “Other languages”. By default each row adds up to 100%, which shows what users from one country search. Switch to columns to see where the users of one language's corpora come from.</p>
+    <div class="ns-row" id="cl-mode" role="group" aria-label="Heat map values"><span class="ns-muted">Show:</span><button class="ns-btn" type="button" data-mode="pct_of_country" aria-pressed="true">% of country</button><button class="ns-btn" type="button" data-mode="pct_of_language" aria-pressed="false">% of language</button><button class="ns-btn" type="button" data-mode="web_queries" aria-pressed="false">Queries</button></div>
+    <div class="ns-chart" style="min-height:480px" data-draw="cl-heat" data-source="country_language"></div>
+  </section>
+
+  <section class="ns-sec" id="qtypes">
+    <h2>What kind of queries people run</h2>
+    <p class="ns-d">Concordance queries by the query box used. The switch below, like the ones in the corpus-type and timing sections, limits these figures to Slovenian or to other South Slavic corpora (Croatian, Serbian, Bosnian, Montenegrin, Macedonian, Bulgarian, Serbo-Croatian).</p>
+    <div class="ns-row ns-view" role="group" aria-label="Corpora shown"><span class="ns-muted">Corpora:</span><button class="ns-btn" type="button" data-view="all" aria-pressed="true">All</button><button class="ns-btn" type="button" data-view="sl" aria-pressed="false">Slovenian</button><button class="ns-btn" type="button" data-view="southslav" aria-pressed="false">Other South Slavic</button></div>
+    <div class="ns-grid2">
+      <div><h2 style="font-size:var(--cds-font-size-body)">Query type, share of concordance queries</h2>
+        <div class="ns-legend"><span><i data-draw="lgw2"></i>Web</span><span><i data-draw="lga2"></i>API</span></div>
+        <div class="ns-chart" style="min-height:260px" data-draw="qt-chart" data-source="query_types"></div></div>
+      <div><h2 style="font-size:var(--cds-font-size-body)">Query length in tokens, share of queries</h2>
+        <div class="ns-legend"><span><i data-draw="lgw3"></i>Web</span><span><i data-draw="lga3"></i>API</span></div>
+        <div class="ns-chart" style="min-height:260px" data-draw="len-chart" data-source="query_length"></div></div>
+    </div>
+    <div class="ns-grid2" style="margin-top:var(--cds-gap-lg)">
+      <div><h2 style="font-size:var(--cds-font-size-body)">Attributes used in web CQL queries</h2>
+        <p class="ns-d">Share of web CQL queries mentioning each attribute (top 12). Attributes differ between corpora, e.g. <code>norm</code> exists only where texts were normalised.</p>
+        <div class="ns-chart" style="min-height:300px" data-draw="attr-chart" data-source="cql_attributes"></div></div>
+      <div><h2 style="font-size:var(--cds-font-size-body)">Follow-up operations on the web</h2>
+        <p class="ns-d">Filters, sorts and samples applied to a concordance.</p>
+        <div class="ns-chart" style="min-height:300px" data-draw="ops-chart" data-source="operations"></div></div>
+    </div>
+    <div class="ns-grid2" style="margin-top:var(--cds-gap-lg)">
+      <div><h2 style="font-size:var(--cds-font-size-body)">Query features</h2>
+        <div class="ns-tw"><table class="ns-table" data-source="query_features">
+          <thead><tr><th>Channel</th><th>Feature</th><th class="num">Queries</th><th class="num">%</th></tr></thead>
+          <tbody data-draw="feat-body"></tbody></table></div></div>
+      <div><h2 style="font-size:var(--cds-font-size-body)">Tools used</h2>
+        <div class="ns-tw"><table class="ns-table" data-source="tools">
+          <thead><tr><th>Tool</th><th class="num">Web</th><th class="num">API</th></tr></thead>
+          <tbody data-draw="tools-body"></tbody></table></div>
+        <p class="ns-d" style="margin-top:var(--cds-gap-sm)">Word Sketch, Thesaurus and N-grams are switched off on this installation (NO_SKE), so the few hits there are stray requests.</p></div>
+    </div>
+  </section>
+
+  <section class="ns-sec" id="heatmap">
+    <h2>When the web interface is used</h2>
+    <p class="ns-d">Average web queries per hour by weekday and hour (local time, Central European). The colour scale is set separately for each view. “All” counts users worldwide; the Slovenian and Other South Slavic views count only users located in Europe (including Russia and the IP database's generic “Europe”), so that local time means the same thing for everyone.</p>
+    <div class="ns-row ns-view" role="group" aria-label="Corpora shown"><span class="ns-muted">Corpora:</span><button class="ns-btn" type="button" data-view="all" aria-pressed="true">All</button><button class="ns-btn" type="button" data-view="sl" aria-pressed="false">Slovenian</button><button class="ns-btn" type="button" data-view="southslav" aria-pressed="false">Other South Slavic</button></div>
+    <div class="ns-chart" style="min-height:230px" data-draw="heat" data-source="heatmap_web"></div>
+  </section>
+
+  <section class="ns-sec" id="outages">
+    <h2>Outages, {{PERIOD_LABEL}}</h2>
+    <p class="ns-d">The Nagios check calls run.cgi every 10 minutes, and some script or user request normally arrives every few minutes. A gap of 25 minutes or more with no run.cgi response at all is listed here. “Full blackout” means Apache logged nothing at all; “backend down” means static pages were still served but no corpus request completed; “no log” means the log file for those days is missing, so it may have been an outage or a lost log. The 1-hour gap at the spring clock change is excluded.</p>
+    <div class="ns-tw"><table class="ns-table" data-source="outages">
+      <thead><tr><th>From</th><th>To</th><th class="num">Hours</th><th>Kind</th><th class="num">Static requests during gap</th></tr></thead>
+      <tbody data-draw="out-body"></tbody></table></div>
+  </section>
+<!--API_CLIENTS_START-->
+  <section class="ns-sec" id="api">
+    <h2>Biggest API clients</h2>
+    <p class="ns-d">Grouped by user-agent string. Generic agents such as python-requests combine many people; the IPs column shows how many distinct client IPs used each agent.</p>
+    <div class="ns-tw"><table class="ns-table" data-source="api_clients">
+      <thead><tr><th>User agent</th><th class="num">Queries</th><th class="num">% of API</th><th>First seen</th><th>Last seen</th><th class="num">Days</th><th class="num">Corpora</th><th>Top corpus</th><th class="num">IPs</th><th>Top country</th></tr></thead>
+      <tbody data-draw="api-body"></tbody></table></div>
+  </section>
+<!--API_CLIENTS_END-->
+  <details class="ns-notes" id="method">
+    <summary>How the numbers were counted</summary>
+    <ul>
+      <li><b>A query</b> is one request to a NoSketchEngine tool (concordance, wordlist, collocations, frequency, keywords, parallel translate). The interface sends the same concordance several times (a 20-line page, a 1000-line prefetch, a hit count); identical requests from the same browser and IP for the same corpus within 60 seconds count once. Applying a filter or sort counts as a new query. Supporting calls (opening a hit's context, document details, corpus info) and monitoring are not counted.</li>
+      <li><b>Web vs API:</b> web = a browser user agent with the clarin.si/ske page as referrer. Everything else hitting run.cgi (python-requests, urllib, curl, custom clients, bare “Mozilla/5.0”) is API. Nagios, the “ITP-485 corpus check” and crawlers are excluded.</li>
+      <li>Some web concordances had their query in the POST body, which Apache does not log; they count as queries but their type is unknown.</li>
+      <li>CQL attributes are found with a pattern match on <code>attr="…"</code>, so structure attributes inside <code>within &lt;doc …&gt;</code> are counted too.</li>
+      <li><b>Location:</b> the Apache logs only show the proxy address. Client IP and country come from a separate IP file (ske_ip.jsonl), matched to each request by timestamp and URL ({{IP_MATCH}} of corpus requests matched). IPs are only used as salted hashes and shown only as counts. Private addresses and the proxy's own subnet are labelled “(internal)”.</li>
+      <li><b>Corpus types and languages</b> come from the corpus list fetched {{CORPORA_DATE}}; corpora no longer in that list show as “not in current corpus list”.</li>
+    </ul>
+  </details>
+  <p class="ns-foot">Generated {{GENERATED}}. Period {{START}} – {{END}}.{{OTHER_PERIODS}}</p>
+</div>
+</div>
+
+<script>
+window.NSV = {g: 'all'};
+window.NS = (function(){
+  const fmt = d3.format(',');
+  const fmtS = (v) => v >= 1e6 ? d3.format('.2~s')(v).replace('G','B') : (v >= 1e4 ? d3.format('.3~s')(v) : fmt(Math.round(v)));
+  function tip(el){
+    let t = el.querySelector(':scope > .ns-tip');
+    if(!t){ t = document.createElement('div'); t.className='ns-tip'; t.hidden=true; el.appendChild(t); }
+    return {
+      show(ev, parts){
+        t.replaceChildren();
+        parts.forEach((p,i)=>{ const line=document.createElement('div'); if(i===0){const b=document.createElement('b'); b.textContent=p; line.appendChild(b);} else line.textContent=p; t.appendChild(line); });
+        t.hidden=false;
+        const r=el.getBoundingClientRect(); let x=ev.clientX-r.left+12, y=ev.clientY-r.top+12;
+        const tw=t.offsetWidth; if(x+tw>r.width) x=Math.max(0,ev.clientX-r.left-tw-12);
+        t.style.left=x+'px'; t.style.top=y+'px';
+      },
+      hide(){ t.hidden=true; }
+    };
+  }
+  function dashEl(el){ el.replaceChildren(); el.textContent='—'; }
+  function failed(el,msg){ el.replaceChildren(); const p=document.createElement('p'); p.className='ns-muted'; p.textContent=msg||'This chart could not load its data.'; el.appendChild(p); }
+  function hbars(el, rows, series, opts={}){
+    el.replaceChildren();
+    const W=el.clientWidth||600, bh=opts.bh||14, gap=opts.gap||8, n=series.length;
+    const tmp=d3.select(el).append('svg').attr('width',10).attr('height',10);
+    let lw=0; rows.forEach(r=>{ const t=tmp.append('text').attr('class','lbl').text(r.label); lw=Math.max(lw,t.node().getComputedTextLength()); });
+    tmp.remove();
+    lw=Math.min(lw, W*0.42);
+    const m={l:lw+10,r:56,t:4,b:22}; const rowH=n*bh+gap; const H=m.t+m.b+rows.length*rowH;
+    const max=d3.max(rows,r=>d3.max(r.values))||1;
+    const x=d3.scaleLinear().domain([0,max]).nice().range([m.l,W-m.r]);
+    const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label',opts.aria||'bar chart');
+    const nt=Math.max(2,Math.floor((W-m.l-m.r)/80));
+    svg.append('g').attr('class','grid').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(nt).tickSize(-(H-m.t-m.b)).tickFormat(''));
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(nt).tickFormat(opts.pct?(v=>v+'%'):fmtS));
+    const tt=tip(el);
+    rows.forEach((r,i)=>{
+      const y0=m.t+i*rowH;
+      const lab=svg.append('text').attr('class','lbl').attr('x',m.l-8).attr('y',y0+(n*bh)/2).attr('dy','0.35em').attr('text-anchor','end').text(r.label);
+      if(lab.node().getComputedTextLength()>lw){ let s=r.label; while(s.length>3 && lab.node().getComputedTextLength()>lw){ s=s.slice(0,-1); lab.text(s+'…'); } }
+      r.values.forEach((v,j)=>{
+        svg.append('rect').attr('x',x(0)).attr('y',y0+j*bh+1).attr('height',bh-2).attr('width',Math.max(0,x(v)-x(0))).attr('rx',2).style('fill',series[j].color)
+          .on('mousemove',ev=>tt.show(ev,[r.label, ...series.map((s,k)=>`${s.name}: ${opts.pct? (+r.values[k]).toFixed(1)+'%' : fmt(r.values[k])}${opts.extra? opts.extra(r,k):''}`)]))
+          .on('mouseleave',()=>tt.hide());
+        svg.append('text').attr('class','lbl').attr('x',x(v)+4).attr('y',y0+j*bh+bh/2).attr('dy','0.35em').text(opts.pct?(+v).toFixed(1)+'%':fmtS(v));
+      });
+    });
+  }
+  function sw(el,color){ el.style.background=color; }
+  return {fmt, fmtS, tip, hbars, dashEl, failed, sw};
+})();
+</script>
+
+<script>
+dash.calc('totals', {
+  inputs: ['monthly', 'corpora', 'outages'],
+  fn: (monthly, corpora, outages) => {
+    const web = d3.sum(monthly, r => +r.web_queries);
+    const api = d3.sum(monthly, r => +r.api_queries);
+    const days = d3.sum(monthly, r => +r.days);
+    return [{
+      web_queries: web, api_queries: api, web_per_day: Math.round(web / days),
+      corpora_web: corpora.filter(r => +r.web_queries > 0).length,
+      outages: outages.length, outage_hours: Math.round(d3.sum(outages, r => +r.minutes) / 60)
+    }];
+  }
+});
+(function(){
+  const one = (name, field) => dash.draw(name, (el) => {
+    const d = dash.data('totals');
+    if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; if (d.status !== 'loading') el.classList.remove('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    el.textContent = NS.fmt(d.data[0][field]);
+  });
+  one('lead-web','web_queries'); one('lead-webday','web_per_day'); one('lead-api','api_queries'); one('lead-out','outages'); one('lead-outh','outage_hours');
+  one('k-web','web_queries'); one('k-webday','web_per_day'); one('k-api','api_queries'); one('k-corp','corpora_web'); one('k-out','outage_hours');
+  ['lg0','lgw','lgw2','lgw3'].forEach(n=>dash.draw(n,el=>NS.sw(el,dash.colors[0])));
+  ['lga','lga2','lga3'].forEach(n=>dash.draw(n,el=>NS.sw(el,dash.colors[1])));
+})();
+</script>
+
+<script>
+(function(){
+  const parse = d3.utcParse('%Y-%m-%d');
+  const fd = d3.utcFormat('%a %-d %b %Y');
+  function timeChart(el, key, opts){
+    const D = dash.data('daily');
+    if (D.status === 'error') return NS.failed(el);
+    if (D.status !== 'ok') return NS.dashEl(el);
+    const rows = D.data.map(r => ({d: parse(r.date), v: +r[key], avg: +r.web_7day_avg, r}));
+    const O = opts.outages ? dash.data('outages') : null;
+    el.replaceChildren();
+    const W = el.clientWidth || 700, H = opts.h;
+    const m = {l: 48, r: 10, t: 8, b: 24};
+    const x = d3.scaleUtc().domain([parse(NSP.start), d3.utcDay.offset(parse(NSP.end),1)]).range([m.l, W - m.r]);
+    const ymax = d3.max(rows, r => r.v) || 1;
+    const y = d3.scaleLinear().domain([0, ymax]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img').attr('aria-label', opts.aria);
+    svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+    if (O && O.status === 'ok') {
+      O.data.forEach(o => {
+        const a = new Date(o.start.replace(' ','T')+':00Z'), b = new Date(o.end.replace(' ','T')+':00Z');
+        const x0 = x(d3.utcDay.floor(a)), x1 = Math.max(x(d3.utcDay.ceil(b)), x0 + 3);
+        svg.append('rect').attr('x', x0).attr('y', m.t).attr('width', x1 - x0).attr('height', H - m.b - m.t).style('fill','var(--cds-chart-status-critical)').style('opacity', .3);
+      });
+    }
+    const bw = Math.max(1, (W - m.l - m.r) / rows.length - 0.6);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', r => x(r.d)).attr('width', bw).attr('y', r => y(r.v)).attr('height', r => y(0) - y(r.v))
+      .style('fill', opts.barColor);
+    if (opts.avg) {
+      svg.append('path').datum(rows).attr('fill','none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
+        .attr('d', d3.line().x(r => x(r.d) + bw/2).y(r => y(r.avg)));
+    }
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? d3.utcMonth.every(2) : d3.utcMonth.every(1)).tickFormat(d3.utcFormat('%b')));
+    svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(NS.fmtS));
+    const tt = NS.tip(el);
+    const bis = d3.bisector(r => r.d).left;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W-m.l-m.r).attr('height', H-m.t-m.b).style('fill','transparent')
+      .on('mousemove', ev => {
+        const [px] = d3.pointer(ev); const dt = d3.utcDay.floor(x.invert(px)); const i = Math.min(rows.length-1, Math.max(0, bis(rows, dt)));
+        const r = rows[i]; const lines = [fd(r.d), opts.label + ': ' + NS.fmt(r.v)];
+        if (opts.avg) lines.push('7-day average: ' + NS.fmt(Math.round(r.avg)));
+        if (+r.r.outage_minutes > 0) lines.push('Outage: ' + NS.fmt(+r.r.outage_minutes) + ' min');
+        if (+r.r.timeouts_5xx > 0) lines.push('Server errors (5xx): ' + r.r.timeouts_5xx);
+        tt.show(ev, lines);
+      })
+      .on('mouseleave', () => tt.hide());
+  }
+  dash.draw('daily-web', el => timeChart(el, 'web_total', {h: 260, avg: true, outages: true, barColor: 'var(--cds-chart-muted)', label: 'Web queries', aria: 'Daily web queries with 7-day average and outage bands'}));
+  dash.draw('daily-api', el => timeChart(el, 'api_total', {h: 170, avg: false, outages: false, barColor: dash.colors[1], label: 'API queries', aria: 'Daily API queries'}));
+})();
+</script>
+
+<script>
+(function(){
+  const fmt = NS.fmt;
+  function td(tr, v, cls){ const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = (v === null || v === undefined) ? '' : v; tr.appendChild(c); return c; }
+  function body(name, src, fill, msg){
+    dash.draw(name, tb => {
+      const D = dash.data(src);
+      tb.replaceChildren();
+      if (D.status === 'error') { const tr=document.createElement('tr'); td(tr, msg || 'Could not load this table.', 'ns-muted').colSpan = 13; tb.appendChild(tr); return; }
+      if (D.status !== 'ok') return;
+      fill(tb, D.data);
+    });
+  }
+  const n = v => v === null || v === undefined || v === '' ? '' : fmt(+v);
+  const p = v => v === null || v === undefined || v === '' ? '' : (+v).toFixed(1);
+  body('monthly-body','monthly',(tb,rows)=>rows.forEach(r=>{ const tr=document.createElement('tr'); td(tr, d3.utcFormat('%B %Y')(d3.utcParse('%Y-%m')(r.month))); td(tr,n(r.web_queries),'num'); td(tr,n(r.web_per_day),'num'); td(tr,n(r.api_queries),'num'); td(tr,n(r.api_per_day),'num'); td(tr,n(r.total),'num'); tb.appendChild(tr); }));
+  body('types-body','corpus_types',(tb,rows)=>rows.filter(r=>r.group===NSV.g).forEach(r=>{ const tr=document.createElement('tr'); td(tr,r.corpus_type); td(tr,n(r.web_queries),'num'); td(tr,p(r.web_share_pct),'num'); td(tr,n(r.api_queries),'num'); td(tr,p(r.api_share_pct),'num'); td(tr,n(r.corpora_listed),'num'); td(tr,n(r.corpora_queried_web),'num'); tb.appendChild(tr); }));
+  body('feat-body','query_features',(tb,rows)=>rows.filter(r=>r.group===NSV.g).forEach(r=>{ const tr=document.createElement('tr'); td(tr,r.chan==='web'?'Web':'API'); td(tr,r.feature); td(tr,n(r.queries),'num'); td(tr,p(r.pct),'num'); tb.appendChild(tr); }));
+  body('tools-body','tools',(tb,rows)=>rows.filter(r=>r.group===NSV.g).forEach(r=>{ const tr=document.createElement('tr'); td(tr,r.tool); td(tr,n(r.web_queries),'num'); td(tr,n(r.api_queries),'num'); tb.appendChild(tr); }));
+  body('out-body','outages',(tb,rows)=>{ if(!rows.length){ const tr=document.createElement('tr'); td(tr,'No outages detected.','ns-muted').colSpan=5; tb.appendChild(tr); } rows.forEach(r=>{ const tr=document.createElement('tr'); td(tr,r.start); td(tr,r.end); td(tr,p(r.hours),'num'); td(tr,r.kind); td(tr,n(r.static_requests_during_gap),'num'); tb.appendChild(tr); }); });
+  body('api-body','api_clients',(tb,rows)=>rows.forEach(r=>{ const tr=document.createElement('tr'); td(tr,r.client); td(tr,n(r.queries),'num'); td(tr,p(r.share_pct),'num'); td(tr,r.first_seen); td(tr,r.last_seen); td(tr,n(r.active_days),'num'); td(tr,n(r.corpora),'num'); td(tr,r.top_corpus); td(tr,n(r.ips),'num'); td(tr,r.top_country||''); tb.appendChild(tr); }));
+
+  const st = {n: 25, key: 'web_queries', dir: -1};
+  dash.draw('corpora-body', tb => {
+    const D = dash.data('corpora');
+    tb.replaceChildren();
+    if (D.status === 'error') { const tr=document.createElement('tr'); td(tr,'Could not load the corpus table.','ns-muted').colSpan=13; tb.appendChild(tr); return; }
+    if (D.status !== 'ok') return;
+    const numeric = !['corpus','type','language'].includes(st.key);
+    const rows = D.data.slice().sort((a,b)=>{
+      const va=a[st.key], vb=b[st.key];
+      if (numeric) return st.dir * ((va===null?-1:+va) - (vb===null?-1:+vb));
+      return st.dir * String(va||'').localeCompare(String(vb||''));
+    }).slice(0, st.n);
+    rows.forEach(r=>{ const tr=document.createElement('tr'); td(tr,r.corpus); td(tr,r.name,'ns-muted'); td(tr,r.type); td(tr,r.language); td(tr,n(r.web_queries),'num'); td(tr,p(r.web_share_pct),'num'); td(tr,n(r.api_queries),'num'); td(tr,p(r.web_cql_pct),'num'); td(tr,n(r.web_days_active),'num'); td(tr,r.tokens_millions===null?'':d3.format(',.0f')(+r.tokens_millions),'num'); const c=td(tr,n(r.timeouts_5xx),'num'); if(+r.timeouts_5xx>=20) c.classList.add('ns-bad'); td(tr,n(r.web_countries),'num'); td(tr, r.top_country_web ? r.top_country_web + ' (' + p(r.top_country_pct) + '%)' : ''); tb.appendChild(tr); });
+  });
+  document.querySelectorAll('#corpora .ns-btn').forEach(b=>b.addEventListener('click',()=>{
+    st.n = +b.dataset.n;
+    document.querySelectorAll('#corpora .ns-btn').forEach(x=>x.setAttribute('aria-pressed', x===b ? 'true':'false'));
+    dash.draw('corpora-body');
+  }));
+  document.querySelectorAll('#corpora-table th[data-sort]').forEach(th=>th.addEventListener('click',()=>{
+    const k = th.dataset.sort;
+    if (st.key === k) st.dir = -st.dir; else { st.key = k; st.dir = ['corpus','type','language'].includes(k) ? 1 : -1; }
+    document.querySelectorAll('#corpora-table th[data-sort]').forEach(x=>x.setAttribute('aria-sort', x===th ? (st.dir>0?'ascending':'descending') : 'none'));
+    dash.draw('corpora-body');
+  }));
+})();
+</script>
+
+<script>
+(function(){
+  const W0 = () => dash.colors[0], W1 = () => dash.colors[1];
+  function guard(el, src){ const D = dash.data(src); if (D.status === 'error') { NS.failed(el); return null; } if (D.status !== 'ok') { NS.dashEl(el); return null; } return D.data.filter(r => r.group === undefined || r.group === NSV.g); }
+  dash.draw('types-chart', el => {
+    const d = guard(el,'corpus_types'); if (!d) return;
+    const rows = d.filter(r=>r.corpus_type!=='Unknown (not listed)').map(r=>({label:r.corpus_type, values:[+r.web_share_pct, +r.api_share_pct], raw:r}));
+    NS.hbars(el, rows, [{name:'Web',color:W0()},{name:'API',color:W1()}], {pct:true, aria:'Share of web and API queries by corpus type', extra:(r,k)=>' ('+NS.fmt(k===0?+r.raw.web_queries:+r.raw.api_queries)+')'});
+  });
+  dash.draw('lang-chart', el => {
+    const d = guard(el,'languages'); if (!d) return;
+    const rows = d.slice(0,15).map(r=>({label:r.language, values:[+r.web_queries], raw:r}));
+    NS.hbars(el, rows, [{name:'Web queries',color:W0()}], {bh:16, aria:'Web queries by corpus language'});
+  });
+  dash.draw('qt-chart', el => {
+    const d = guard(el,'query_types'); if (!d) return;
+    const rows = d.filter(r=>+r.web_queries + +r.api_queries > 300).map(r=>({label:r.query_type, values:[+r.web_pct, +r.api_pct], raw:r}));
+    NS.hbars(el, rows, [{name:'Web',color:W0()},{name:'API',color:W1()}], {pct:true, aria:'Concordance query type shares, web vs API', extra:(r,k)=>' ('+NS.fmt(k===0?+r.raw.web_queries:+r.raw.api_queries)+')'});
+  });
+  dash.draw('len-chart', el => {
+    const d = guard(el,'query_length'); if (!d) return;
+    const tw = d3.sum(d,r=>+r.web_queries)||1, ta = d3.sum(d,r=>+r.api_queries)||1;
+    const order = ['1','2','3','4','5','6+'];
+    const rows = order.map(k=>d.find(r=>String(r.tokens)===k)).filter(Boolean).map(r=>({label:String(r.tokens)+(String(r.tokens)==='1'?' token':' tokens'), values:[100*r.web_queries/tw, 100*r.api_queries/ta], raw:r}));
+    NS.hbars(el, rows, [{name:'Web',color:W0()},{name:'API',color:W1()}], {pct:true, aria:'Distribution of query length in tokens', extra:(r,k)=>' ('+NS.fmt(k===0?+r.raw.web_queries:+r.raw.api_queries)+')'});
+  });
+  dash.draw('attr-chart', el => {
+    const d = guard(el,'cql_attributes'); if (!d) return;
+    const rows = d.slice().sort((a,b)=>b.web_pct_of_cql-a.web_pct_of_cql).slice(0,12).map(r=>({label:r.attribute, values:[+r.web_pct_of_cql], raw:r}));
+    NS.hbars(el, rows, [{name:'Web CQL queries',color:W0()}], {pct:true, bh:16, aria:'Attributes used in web CQL queries', extra:(r)=>' ('+NS.fmt(+r.raw.web_cql_queries)+')'});
+  });
+  dash.draw('ops-chart', el => {
+    const d = guard(el,'operations'); if (!d) return;
+    const rows = d.filter(r=>+r.web_count>=50).map(r=>({label:r.operation, values:[+r.web_count], raw:r}));
+    NS.hbars(el, rows, [{name:'Web',color:W0()}], {bh:16, aria:'Follow-up operations on web concordances'});
+  });
+})();
+</script>
+
+<script>
+(function(){
+  const parse = d3.utcParse('%Y-%m-%d');
+  const fd = d3.utcFormat('%a %-d %b %Y');
+  const G = [{k:'sl', name:'Slovenian', c:()=>dash.colors[0]}, {k:'southslav', name:'Other South Slavic', c:()=>dash.colors[1]}, {k:'other', name:'Other languages', c:()=>dash.colors[2]}];
+  dash.draw('lgsl', el => NS.sw(el, dash.colors[0]));
+  dash.draw('lgss', el => NS.sw(el, dash.colors[1]));
+  dash.draw('lgot', el => NS.sw(el, dash.colors[2]));
+  dash.draw('daily-lang', el => {
+    const D = dash.data('daily_langgroup');
+    if (D.status === 'error') return NS.failed(el);
+    if (D.status !== 'ok') return NS.dashEl(el);
+    const rows = D.data.map(r => ({d: parse(r.date), r}));
+    el.replaceChildren();
+    const W = el.clientWidth || 700, H = 240, m = {l: 48, r: 10, t: 8, b: 24};
+    const x = d3.scaleUtc().domain([parse(NSP.start), d3.utcDay.offset(parse(NSP.end),1)]).range([m.l, W - m.r]);
+    const ymax = d3.max(rows, r => d3.max(G, g => +r.r[`web_${g.k}_7day_avg`])) || 1;
+    const y = d3.scaleLinear().domain([0, ymax]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img').attr('aria-label','7-day average of daily web queries on Slovenian, other South Slavic and other corpora');
+    svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+    G.forEach(g => svg.append('path').datum(rows).attr('fill','none').style('stroke', g.c()).attr('stroke-width', 2)
+      .attr('d', d3.line().x(r => x(r.d)).y(r => y(+r.r[`web_${g.k}_7day_avg`]))));
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? d3.utcMonth.every(2) : d3.utcMonth.every(1)).tickFormat(d3.utcFormat('%b')));
+    svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(NS.fmtS));
+    const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke','var(--cds-chart-reference)').style('opacity', 0);
+    const tt = NS.tip(el);
+    const bis = d3.bisector(r => r.d).left;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W-m.l-m.r).attr('height', H-m.t-m.b).style('fill','transparent')
+      .on('mousemove', ev => {
+        const [px] = d3.pointer(ev); const dt = d3.utcDay.floor(x.invert(px)); const i = Math.min(rows.length-1, Math.max(0, bis(rows, dt)));
+        const r = rows[i]; guide.attr('x1', x(r.d)).attr('x2', x(r.d)).style('opacity', 1);
+        tt.show(ev, [fd(r.d), ...G.map(g => `${g.name}: ${NS.fmt(+r.r['web_'+g.k])} web (7-day avg ${NS.fmt(Math.round(+r.r['web_'+g.k+'_7day_avg']))}), ${NS.fmt(+r.r['api_'+g.k])} API`)]);
+      })
+      .on('mouseleave', () => { tt.hide(); guide.style('opacity', 0); });
+  });
+  dash.draw('langgroup-body', tb => {
+    const D = dash.data('monthly_langgroup');
+    tb.replaceChildren();
+    if (D.status === 'error') { const tr=document.createElement('tr'); const c=document.createElement('td'); c.colSpan=7; c.className='ns-muted'; c.textContent='Could not load this table.'; tr.appendChild(c); tb.appendChild(tr); return; }
+    if (D.status !== 'ok') return;
+    D.data.forEach(r => {
+      const tr = document.createElement('tr');
+      const cells = [d3.utcFormat('%B %Y')(d3.utcParse('%Y-%m')(r.month)), ...['web_sl','web_southslav','web_other','api_sl','api_southslav','api_other'].map(k => NS.fmt(+r[k] || 0))];
+      cells.forEach((v, j) => { const c = document.createElement('td'); if (j) c.className = 'num'; c.textContent = v; tr.appendChild(c); });
+      tb.appendChild(tr);
+    });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  const one = (name, field, f) => dash.draw(name, el => {
+    const d = dash.data('location_summary');
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    el.textContent = f ? f(+d.data[0][field]) : NS.fmt(+d.data[0][field]);
+  });
+  one('loc-matched', 'matched_pct', v => v.toFixed(2)); one('loc-known', 'country_known_pct', v => v.toFixed(1));
+  one('loc-webips', 'web_ips'); one('loc-ctry', 'web_countries'); one('loc-apiips', 'api_ips'); one('k-ips-n', 'web_countries');
+  dash.draw('k-ips', el => {
+    const d = dash.data('location_summary');
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; if (d.status !== 'loading') el.classList.remove('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton'); el.textContent = NS.fmt(+d.data[0].web_ips);
+  });
+  ['lgw4','lgw5'].forEach(n => dash.draw(n, el => NS.sw(el, dash.colors[0])));
+  ['lga4','lga5'].forEach(n => dash.draw(n, el => NS.sw(el, dash.colors[1])));
+  const SPECIAL = ['(internal)','(unknown)','(not matched)'];
+  dash.draw('ctry-chart', el => {
+    const D = dash.data('countries');
+    if (D.status === 'error') return NS.failed(el);
+    if (D.status !== 'ok') return NS.dashEl(el);
+    const rows = D.data.filter(r => !SPECIAL.includes(r.country)).slice(0, 15).map(r => ({label: r.country, values: [+r.web_pct, +r.api_pct], raw: r}));
+    NS.hbars(el, rows, [{name:'Web', color: dash.colors[0]}, {name:'API', color: dash.colors[1]}], {pct: true, aria: 'Share of web and API queries by country, top 15', extra: (r,k) => ' (' + NS.fmt(k===0 ? +r.raw.web_queries : +r.raw.api_queries) + ' queries, ' + NS.fmt(k===0 ? +r.raw.web_ips : +r.raw.api_ips) + ' IPs)'});
+  });
+  dash.draw('ips-chart', el => {
+    const D = dash.data('monthly_ips');
+    if (D.status === 'error') return NS.failed(el);
+    if (D.status !== 'ok') return NS.dashEl(el);
+    el.replaceChildren();
+    const parse = d3.utcParse('%Y-%m');
+    const rows = D.data.map(r => ({d: parse(r.month), r}));
+    const W = el.clientWidth || 500, H = 260, m = {l: 44, r: 30, t: 8, b: 24};
+    const x = d3.scalePoint().domain(rows.map(r => r.r.month)).range([m.l + 6, W - m.r - 6]);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, r => Math.max(+r.r.web_ips, +r.r.api_ips)) || 1]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img').attr('aria-label','Distinct web and API client IPs per month');
+    svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+    [['web_ips', dash.colors[0]], ['api_ips', dash.colors[1]]].forEach(([k, c]) => {
+      svg.append('path').datum(rows).attr('fill','none').style('stroke', c).attr('stroke-width', 2).attr('d', d3.line().x(r => x(r.r.month)).y(r => y(+r.r[k])));
+      svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', r => x(r.r.month)).attr('cy', r => y(+r.r[k])).attr('r', 3).style('fill', c);
+    });
+    const fm = d3.utcFormat(W < 450 ? '%b' : '%b %y');
+    svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickFormat((v, i) => (W < 450 && i % 2) ? '' : fm(parse(v))));
+    svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(NS.fmtS));
+    const tt = NS.tip(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', r => x(r.r.month) - x.step()/2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill','transparent')
+      .on('mousemove', (ev, r) => tt.show(ev, [d3.utcFormat('%B %Y')(r.d), 'Web IPs: ' + NS.fmt(+r.r.web_ips), 'API IPs: ' + NS.fmt(+r.r.api_ips), 'Countries (web): ' + NS.fmt(+r.r.web_countries), 'Queries with known country: ' + (+r.r.country_known_pct).toFixed(1) + '%']))
+      .on('mouseleave', () => tt.hide());
+  });
+  dash.draw('ctry-body', tb => {
+    const D = dash.data('countries');
+    tb.replaceChildren();
+    if (D.status === 'error') { const tr=document.createElement('tr'); const c=document.createElement('td'); c.colSpan=10; c.className='ns-muted'; c.textContent='Could not load this table.'; tr.appendChild(c); tb.appendChild(tr); return; }
+    if (D.status !== 'ok') return;
+    D.data.filter(r => +r.web_queries > 0).slice(0, 30).forEach(r => {
+      const tr = document.createElement('tr');
+      const p = v => (v === null || v === undefined || v === '') ? '' : (+v).toFixed(1);
+      [[r.country,''],[NS.fmt(+r.web_queries),'num'],[p(r.web_pct),'num'],[NS.fmt(+r.web_ips),'num'],[NS.fmt(+r.api_queries),'num'],[NS.fmt(+r.api_ips),'num'],[p(r.web_sl_pct),'num'],[p(r.web_southslav_pct),'num'],[p(r.web_other_pct),'num'],[r.top_corpora_web || '','']].forEach(([v, cls]) => { const c=document.createElement('td'); if (cls) c.className=cls; c.textContent=v; tr.appendChild(c); });
+      tb.appendChild(tr);
+    });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  const st = {mode: 'pct_of_country'};
+  dash.draw('cl-heat', el => {
+    const D = dash.data('country_language');
+    if (D.status === 'error') return NS.failed(el);
+    if (D.status !== 'ok') return NS.dashEl(el);
+    el.replaceChildren();
+    const rows = D.data;
+    const countries = Array.from(new Set(rows.slice().sort((a,b)=>a.country_order-b.country_order).map(r=>r.country)));
+    const langs = Array.from(new Set(rows.slice().sort((a,b)=>a.language_order-b.language_order).map(r=>r.language)));
+    const W = el.clientWidth || 700;
+    const tmp = d3.select(el).append('svg').attr('width',10).attr('height',10);
+    const tw = s => { const t = tmp.append('text').attr('class','lbl').text(s); const w = t.node().getComputedTextLength(); t.remove(); return w; };
+    const lw = Math.min(d3.max(countries, tw) + 10, W * 0.32);
+    const th = Math.min(d3.max(langs, tw), 140) * 0.72 + 14;
+    tmp.remove();
+    const m = {l: lw, r: 70, t: th, b: 6};
+    const cw = Math.max(18, (W - m.l - m.r) / langs.length), ch = 26;
+    const H = m.t + m.b + ch * countries.length;
+    const Wt = m.l + m.r + cw * langs.length;
+    const key = st.mode, isPct = key !== 'web_queries';
+    const max = d3.max(rows, r => +r[key]) || 1;
+    const op = isPct ? (v => 0.04 + 0.96 * (v / 100)) : (v => v <= 0 ? 0.04 : 0.04 + 0.96 * Math.log1p(v) / Math.log1p(max));
+    const svg = d3.select(el).append('svg').attr('width', Wt).attr('height', H).attr('role','img').attr('aria-label','Heat map of web queries by client country and corpus language');
+    const idx = new Map(rows.map(r => [r.country + '|' + r.language, r]));
+    const tt = NS.tip(el);
+    countries.forEach((c, i) => {
+      svg.append('text').attr('class','lbl').attr('x', m.l - 8).attr('y', m.t + i * ch + ch / 2).attr('dy','0.35em').attr('text-anchor','end').text(c);
+      langs.forEach((l, j) => {
+        const r = idx.get(c + '|' + l); const v = r ? +r[key] : 0;
+        const x = m.l + j * cw, y = m.t + i * ch;
+        svg.append('rect').attr('x', x + 1).attr('y', y + 1).attr('width', cw - 2).attr('height', ch - 2).attr('rx', 2)
+          .style('fill', dash.colors[0]).style('opacity', op(v))
+          .on('mousemove', ev => tt.show(ev, [c + ' → ' + l, 'Web queries: ' + NS.fmt(r ? +r.web_queries : 0), (r ? (+r.pct_of_country).toFixed(1) : '0.0') + '% of ' + c + "'s queries", (r ? (+r.pct_of_language).toFixed(1) : '0.0') + '% of ' + l + ' corpus queries']))
+          .on('mouseleave', () => tt.hide());
+        if (cw >= 30 && v > 0 && (!isPct || v >= 1)) {
+          svg.append('text').attr('class','lbl').attr('x', x + cw / 2).attr('y', y + ch / 2).attr('dy','0.35em').attr('text-anchor','middle')
+            .style('fill', op(v) > 0.55 ? 'var(--color-bg)' : 'var(--cds-text-secondary)').style('pointer-events','none')
+            .text(isPct ? Math.round(v) : NS.fmtS(v));
+        }
+      });
+    });
+    langs.forEach((l, j) => {
+      const x = m.l + j * cw + cw / 2;
+      svg.append('text').attr('class','lbl').attr('transform', `translate(${x},${m.t - 6}) rotate(-45)`).attr('text-anchor','start').text(l.length > 18 ? l.slice(0, 17) + '…' : l);
+    });
+  });
+  document.querySelectorAll('#cl-mode .ns-btn').forEach(b => b.addEventListener('click', () => {
+    st.mode = b.dataset.mode;
+    document.querySelectorAll('#cl-mode .ns-btn').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    dash.draw('cl-heat');
+  }));
+})();
+</script>
+
+<script>
+(function(){
+  const DRAWS = ['types-chart','types-body','qt-chart','len-chart','attr-chart','ops-chart','feat-body','tools-body','heat'];
+  document.querySelectorAll('.ns-view .ns-btn').forEach(b => b.addEventListener('click', () => {
+    NSV.g = b.dataset.view;
+    document.querySelectorAll('.ns-view .ns-btn').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === NSV.g ? 'true' : 'false'));
+    DRAWS.forEach(n => dash.draw(n));
+  }));
+})();
+</script>
+
+<script>
+(function(){
+  const st = {area: 'world', metric: 'web_queries'};
+  const BINS = {web_queries: [1, 10, 100, 1000, 10000], web_ips: [1, 5, 25, 100, 500]};
+  const OP = [0.16, 0.32, 0.5, 0.72, 1];
+  const cls = (v, b) => { if (!(v > 0)) return -1; let k = 0; for (let i = 0; i < b.length; i++) if (v >= b[i]) k = i; return k; };
+  const lab = (b, i) => i === b.length - 1 ? NS.fmtS(b[i]) + '+' : NS.fmtS(b[i]) + '–' + NS.fmtS(b[i+1] - 1);
+  dash.draw('map-legend', el => {
+    el.replaceChildren();
+    const b = BINS[st.metric];
+    const add = (txt, style) => { const s = document.createElement('span'); const i = document.createElement('i'); Object.assign(i.style, style); s.appendChild(i); s.appendChild(document.createTextNode(txt)); el.appendChild(s); };
+    add('none', {background: 'var(--color-panel)', border: '1px solid var(--color-border-line)'});
+    b.forEach((_, k) => add(lab(b, k), {background: dash.colors[0], opacity: OP[k]}));
+  });
+  dash.draw('world-map', el => {
+    const C = dash.data('countries'), G = dash.data('world_countries');
+    if (C.status === 'error' || G.status === 'error') return NS.failed(el, 'The map could not load its data.');
+    if (C.status !== 'ok' || G.status !== 'ok' || !G.data || !G.data.features) return NS.dashEl(el);
+    el.replaceChildren();
+    const by = new Map(C.data.filter(r => r.map_id).map(r => [String(r.map_id), r]));
+    const tot = d3.sum(C.data, r => +r.web_queries);
+    const W = el.clientWidth || 700;
+    const H = st.area === 'world' ? Math.round(W * 0.52) : Math.min(620, Math.round(W * 0.8));
+    const feats = G.data.features;
+    let proj;
+    if (st.area === 'world') proj = d3.geoNaturalEarth1().fitSize([W, H], {type: 'FeatureCollection', features: feats});
+    else proj = d3.geoConicConformal().rotate([-15, 0]).parallels([40, 65]).fitExtent([[4, 4], [W - 4, H - 4]], {type: 'MultiPoint', coordinates: [[-11, 35], [32, 35], [-11, 66], [32, 70], [45, 50]]});
+    const path = d3.geoPath(proj);
+    const b = BINS[st.metric];
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).style('overflow', 'hidden').attr('role', 'img')
+      .attr('aria-label', (st.area === 'world' ? 'World' : 'Europe') + ' map of ' + (st.metric === 'web_queries' ? 'web queries' : 'distinct web IPs') + ' by client country');
+    if (st.area === 'world') svg.append('path').datum({type: 'Sphere'}).attr('d', path).style('fill', 'none').style('stroke', 'var(--cds-chart-grid)');
+    const tt = NS.tip(el);
+    svg.append('g').selectAll('path').data(feats).join('path')
+      .attr('d', path)
+      .style('fill', f => { const r = by.get(String(f.id)); return cls(r ? +r[st.metric] : 0, b) < 0 ? 'var(--color-panel)' : dash.colors[0]; })
+      .style('fill-opacity', f => { const r = by.get(String(f.id)); const k = cls(r ? +r[st.metric] : 0, b); return k < 0 ? 1 : OP[k]; })
+      .style('stroke', 'var(--color-border-line)').style('stroke-width', 0.5)
+      .on('mousemove', function(ev, f) {
+        d3.select(this).style('stroke', 'var(--color-fg)').style('stroke-width', 1.2).raise();
+        const r = by.get(String(f.id));
+        if (!r) return tt.show(ev, [f.properties.name, 'No web queries']);
+        const tc = (r.top_corpora_web || '').split('; ').filter(Boolean);
+        tt.show(ev, [r.country, 'Web queries: ' + NS.fmt(+r.web_queries) + ' (' + (100 * r.web_queries / tot).toFixed(1) + '%)', 'Web IPs: ' + NS.fmt(+r.web_ips), 'API queries: ' + NS.fmt(+r.api_queries), ...(tc.length ? [tc.length > 1 ? 'Top corpora:' : 'Top corpus:', ...tc.map((c, i) => (i + 1) + '. ' + c)] : [])]);
+      })
+      .on('mouseleave', function() { d3.select(this).style('stroke', 'var(--color-border-line)').style('stroke-width', 0.5); tt.hide(); });
+  });
+  document.querySelectorAll('#map-ctl .ns-btn').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.dataset.area) { st.area = btn.dataset.area; document.querySelectorAll('#map-ctl [data-area]').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false')); }
+    if (btn.dataset.metric) { st.metric = btn.dataset.metric; document.querySelectorAll('#map-ctl [data-metric]').forEach(x => x.setAttribute('aria-pressed', x === btn ? 'true' : 'false')); }
+    dash.draw('world-map'); dash.draw('map-legend');
+  }));
+})();
+</script>
+
+<script>
+dash.draw('heat', el => {
+  const D = dash.data('heatmap_web');
+  if (D.status === 'error') return NS.failed(el);
+  if (D.status !== 'ok') return NS.dashEl(el);
+  const HD = D.data.filter(r => r.group === NSV.g);
+  el.replaceChildren();
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const W = el.clientWidth || 700, m = {l: 36, r: 6, t: 4, b: 22};
+  const cw = (W - m.l - m.r) / 24, ch = Math.min(26, Math.max(16, cw));
+  const H = m.t + m.b + ch * 7;
+  const max = d3.max(HD, r => +r.avg_per_hour) || 1;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role','img').attr('aria-label','Average web queries per hour by weekday and hour');
+  const tt = NS.tip(el);
+  HD.forEach(r => {
+    svg.append('rect').attr('x', m.l + (+r.hour) * cw + 1).attr('y', m.t + (+r.dow) * ch + 1).attr('width', Math.max(1, cw - 2)).attr('height', ch - 2).attr('rx', 2)
+      .style('fill', dash.colors[0]).style('opacity', 0.06 + 0.94 * (+r.avg_per_hour / max))
+      .on('mousemove', ev => tt.show(ev, [`${r.day} ${String(r.hour).padStart(2,'0')}:00–${String(r.hour).padStart(2,'0')}:59`, 'Avg. web queries: ' + (+r.avg_per_hour).toFixed(1)]))
+      .on('mouseleave', () => tt.hide());
+  });
+  days.forEach((d, i) => svg.append('text').attr('class','lbl').attr('x', m.l - 6).attr('y', m.t + i * ch + ch / 2).attr('dy','0.35em').attr('text-anchor','end').text(d));
+  const step = cw < 22 ? 3 : 2;
+  for (let h = 0; h < 24; h += step) svg.append('text').attr('class','lbl').attr('x', m.l + h * cw + cw / 2).attr('y', H - 6).attr('text-anchor','middle').text(String(h).padStart(2,'0'));
+});
+</script>
+<script>dash.start();</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+pipeline/work/
+pipeline/salt.txt
+pipeline/site/
+__pycache__/
+.DS_Store
