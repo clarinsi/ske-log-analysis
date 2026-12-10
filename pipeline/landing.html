@@ -8,7 +8,7 @@
 :root{--fg:#1f1f1c;--muted:#6b6a65;--bg:#ffffff;--panel:#f6f5f1;--line:#e3e1da;--accent:#1f3f73}
 @media (prefers-color-scheme: dark){:root{--fg:#ecebe6;--muted:#a3a19a;--bg:#1c1c1a;--panel:#262624;--line:#3a3936;--accent:#8fb3ea}}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55}
-main{max-width:760px;margin:0 auto;padding:40px 22px 56px}
+main{max-width:860px;margin:0 auto;padding:40px 22px 56px}
 .logo{display:inline-block;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:28px}
 .logo img{display:block;height:64px;width:auto}
 h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:32px;line-height:1.2;margin:0 0 14px}
@@ -25,6 +25,26 @@ h2{font-size:19px;font-weight:600;margin:34px 0 12px}
 ul.what{padding-left:20px;margin:0 0 14px}
 ul.what li{margin:3px 0}
 footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+.yoy h2{margin-top:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px}
+.card .k{font-size:13px;color:var(--muted)}
+.card .v{font-size:26px;font-weight:600;line-height:1.25;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.card .n{font-size:12.5px;color:var(--muted)}
+.chg{font-size:13px;font-weight:600;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:4px}
+.chg.up{background:#dcefe2;color:#1d6b3a}.chg.down{background:#f8dcd8;color:#9b2c1f}
+@media (prefers-color-scheme: dark){.chg.up{background:#1f3d2a;color:#8fd6a5}.chg.down{background:#4a2420;color:#f0a197}}
+.chart{border:1px solid var(--line);border-radius:10px;padding:12px 14px 6px;margin-top:12px}
+.chart .ct{font-size:14px;font-weight:600;margin-bottom:4px}
+.chart .legend{float:right;font-size:12.5px;color:var(--muted);display:flex;gap:14px}
+.chart .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font-size:11px;fill:var(--muted)}
+.chart .g{stroke:var(--line);stroke-width:1}
+.la{fill:none;stroke:#a7a59d;stroke-width:2}.lb{fill:none;stroke:var(--accent);stroke-width:2.5}
+i.la{background:#a7a59d}i.lb{background:var(--accent)}
+.da{fill:#a7a59d}.db{fill:var(--accent)}
+ul.hl{padding-left:20px;margin:14px 0 0}ul.hl li{margin:5px 0}
 </style>
 </head>
 <body>
@@ -37,6 +57,14 @@ footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:v
   <p>The aim is to give insight into how our concordancers are used: which corpora people search and how,
     who uses them through the web interface and who through scripts, where users come from, when they work,
     and how reliable the service has been.</p>
+{{YOY}}
+
+  <h2>Reports</h2>
+  <ul class="reports">
+{{REPORT_LIST}}
+  </ul>
+
+  <h2>What each report contains</h2>
   <ul class="what">
     <li>queries per day and month, web interface vs. scripts (API)</li>
     <li>most queried corpora, corpus types and languages; Slovenian vs. other South Slavic corpora</li>
@@ -46,11 +74,6 @@ footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:v
   </ul>
   <p class="muted">The reports show aggregated numbers only. They will be extended with further analyses over time,
     developed with the help of Claude (Anthropic).</p>
-
-  <h2>Reports</h2>
-  <ul class="reports">
-{{REPORT_LIST}}
-  </ul>
 
   <footer>
     CLARIN.SI, the Slovenian research infrastructure for language resources and technology ·

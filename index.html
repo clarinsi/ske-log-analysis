@@ -8,7 +8,7 @@
 :root{--fg:#1f1f1c;--muted:#6b6a65;--bg:#ffffff;--panel:#f6f5f1;--line:#e3e1da;--accent:#1f3f73}
 @media (prefers-color-scheme: dark){:root{--fg:#ecebe6;--muted:#a3a19a;--bg:#1c1c1a;--panel:#262624;--line:#3a3936;--accent:#8fb3ea}}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55}
-main{max-width:760px;margin:0 auto;padding:40px 22px 56px}
+main{max-width:860px;margin:0 auto;padding:40px 22px 56px}
 .logo{display:inline-block;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:28px}
 .logo img{display:block;height:64px;width:auto}
 h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:32px;line-height:1.2;margin:0 0 14px}
@@ -25,6 +25,26 @@ h2{font-size:19px;font-weight:600;margin:34px 0 12px}
 ul.what{padding-left:20px;margin:0 0 14px}
 ul.what li{margin:3px 0}
 footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+.yoy h2{margin-top:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px}
+.card .k{font-size:13px;color:var(--muted)}
+.card .v{font-size:26px;font-weight:600;line-height:1.25;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.card .n{font-size:12.5px;color:var(--muted)}
+.chg{font-size:13px;font-weight:600;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:4px}
+.chg.up{background:#dcefe2;color:#1d6b3a}.chg.down{background:#f8dcd8;color:#9b2c1f}
+@media (prefers-color-scheme: dark){.chg.up{background:#1f3d2a;color:#8fd6a5}.chg.down{background:#4a2420;color:#f0a197}}
+.chart{border:1px solid var(--line);border-radius:10px;padding:12px 14px 6px;margin-top:12px}
+.chart .ct{font-size:14px;font-weight:600;margin-bottom:4px}
+.chart .legend{float:right;font-size:12.5px;color:var(--muted);display:flex;gap:14px}
+.chart .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font-size:11px;fill:var(--muted)}
+.chart .g{stroke:var(--line);stroke-width:1}
+.la{fill:none;stroke:#a7a59d;stroke-width:2}.lb{fill:none;stroke:var(--accent);stroke-width:2.5}
+i.la{background:#a7a59d}i.lb{background:var(--accent)}
+.da{fill:#a7a59d}.db{fill:var(--accent)}
+ul.hl{padding-left:20px;margin:14px 0 0}ul.hl li{margin:5px 0}
 </style>
 </head>
 <body>
@@ -37,6 +57,27 @@ footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:v
   <p>The aim is to give insight into how our concordancers are used: which corpora people search and how,
     who uses them through the web interface and who through scripts, where users come from, when they work,
     and how reliable the service has been.</p>
+<section class="yoy">
+  <h2>Dec 2025 – Nov 2026 compared with the year before</h2>
+  <div class="cards">
+<div class="card"><div class="k">Web queries</div><div class="v">323,756 <span class="chg up">+20%</span></div><div class="n">268,861 a year earlier</div></div>
+<div class="card"><div class="k">Script (API) queries</div><div class="v">381,220 <span class="chg up">×8.4</span></div><div class="n">45,402 a year earlier</div></div>
+<div class="card"><div class="k">Distinct web IPs</div><div class="v">9,224 <span class="chg up">+33%</span></div><div class="n">6,931 a year earlier</div></div>
+<div class="card"><div class="k">Countries (web)</div><div class="v">83 <span class="chg up">+18</span></div><div class="n">65 a year earlier</div></div>
+<div class="card"><div class="k">Corpora used on the web</div><div class="v">296 <span class="chg up">+8</span></div><div class="n">288 a year earlier</div></div>
+<div class="card"><div class="k">Downtime detected</div><div class="v">31 h <span class="chg up">−36%</span></div><div class="n">48 h a year earlier, plus 190 h with no logs</div></div>
+  </div>
+  <div class="chart"><div class="legend"><span><i class="la"></i>Dec 2024 – Nov 2025</span><span><i class="lb"></i>Dec 2025 – Nov 2026</span></div><div class="ct">Web queries per month</div><svg viewBox="0 0 640 210" role="img" aria-label="Web queries per month, 2024-25 and 2025-26"><line x1="46" x2="628" y1="184.0" y2="184.0" class="g"/><text x="40" y="188.0" text-anchor="end">0k</text><line x1="46" x2="628" y1="149.6" y2="149.6" class="g"/><text x="40" y="153.6" text-anchor="end">10k</text><line x1="46" x2="628" y1="115.2" y2="115.2" class="g"/><text x="40" y="119.2" text-anchor="end">20k</text><line x1="46" x2="628" y1="80.8" y2="80.8" class="g"/><text x="40" y="84.8" text-anchor="end">30k</text><line x1="46" x2="628" y1="46.4" y2="46.4" class="g"/><text x="40" y="50.4" text-anchor="end">40k</text><line x1="46" x2="628" y1="12.0" y2="12.0" class="g"/><text x="40" y="16.0" text-anchor="end">50k</text><text x="46.0" y="204" text-anchor="middle">Dec</text><text x="98.9" y="204" text-anchor="middle">Jan</text><text x="151.8" y="204" text-anchor="middle">Feb</text><text x="204.7" y="204" text-anchor="middle">Mar</text><text x="257.6" y="204" text-anchor="middle">Apr</text><text x="310.5" y="204" text-anchor="middle">May</text><text x="363.5" y="204" text-anchor="middle">Jun</text><text x="416.4" y="204" text-anchor="middle">Jul</text><text x="469.3" y="204" text-anchor="middle">Aug</text><text x="522.2" y="204" text-anchor="middle">Sep</text><text x="575.1" y="204" text-anchor="middle">Oct</text><text x="628.0" y="204" text-anchor="middle">Nov</text><polyline points="46.0,106.2 98.9,110.7 151.8,128.9 204.7,109.2 257.6,130.5 310.5,123.4 363.5,135.7 416.4,74.2 469.3,73.2 522.2,108.6 575.1,95.5 628.0,87.0" class="la"/><circle cx="46.0" cy="106.2" r="3" class="da"><title>22,617</title></circle><circle cx="98.9" cy="110.7" r="3" class="da"><title>21,302</title></circle><circle cx="151.8" cy="128.9" r="3" class="da"><title>16,021</title></circle><circle cx="204.7" cy="109.2" r="3" class="da"><title>21,736</title></circle><circle cx="257.6" cy="130.5" r="3" class="da"><title>15,561</title></circle><circle cx="310.5" cy="123.4" r="3" class="da"><title>17,609</title></circle><circle cx="363.5" cy="135.7" r="3" class="da"><title>14,054</title></circle><circle cx="416.4" cy="74.2" r="3" class="da"><title>31,914</title></circle><circle cx="469.3" cy="73.2" r="3" class="da"><title>32,213</title></circle><circle cx="522.2" cy="108.6" r="3" class="da"><title>21,912</title></circle><circle cx="575.1" cy="95.5" r="3" class="da"><title>25,732</title></circle><circle cx="628.0" cy="87.0" r="3" class="da"><title>28,190</title></circle><polyline points="46.0,89.9 98.9,47.9 151.8,93.0 204.7,66.8 257.6,97.6 310.5,93.4 363.5,110.0 416.4,111.0 469.3,125.5 522.2,84.0 575.1,83.6 628.0,91.7" class="lb"/><circle cx="46.0" cy="89.9" r="3" class="db"><title>27,353</title></circle><circle cx="98.9" cy="47.9" r="3" class="db"><title>39,578</title></circle><circle cx="151.8" cy="93.0" r="3" class="db"><title>26,448</title></circle><circle cx="204.7" cy="66.8" r="3" class="db"><title>34,071</title></circle><circle cx="257.6" cy="97.6" r="3" class="db"><title>25,111</title></circle><circle cx="310.5" cy="93.4" r="3" class="db"><title>26,349</title></circle><circle cx="363.5" cy="110.0" r="3" class="db"><title>21,526</title></circle><circle cx="416.4" cy="111.0" r="3" class="db"><title>21,234</title></circle><circle cx="469.3" cy="125.5" r="3" class="db"><title>17,009</title></circle><circle cx="522.2" cy="84.0" r="3" class="db"><title>29,073</title></circle><circle cx="575.1" cy="83.6" r="3" class="db"><title>29,179</title></circle><circle cx="628.0" cy="91.7" r="3" class="db"><title>26,825</title></circle></svg></div>
+  <ul class="hl"><li>Web queries on <b>Slovenian corpora</b> grew by 15%, on <b>other South Slavic corpora</b> grew by 20%. Script use grew most on South Slavic corpora (32,830 → 246,778 queries).</li><li>Biggest gain: <b>CLASSLA-web.bg 2.0</b> (39,442 more web queries); biggest drop: <b>CLASSLA-web.bg 1.0</b> (33,685 fewer) – users are moving to newer corpus versions.</li><li>Most growth in web use from <b>Serbia</b> (+13,216), <b>Slovenia</b> (+10,193), <b>United States</b> (+5,469).</li><li><b>CQL</b> queries make up 30.9% of web concordance queries, up from 27.9%.</li></ul>
+</section>
+
+  <h2>Reports</h2>
+  <ul class="reports">
+    <li><a href="2025-26/"><b>December 2025 – November 2026</b><span class="new">latest →</span></a></li>
+    <li><a href="2024-25/"><b>December 2024 – November 2025</b><span>2024-25 →</span></a></li>
+  </ul>
+
+  <h2>What each report contains</h2>
   <ul class="what">
     <li>queries per day and month, web interface vs. scripts (API)</li>
     <li>most queried corpora, corpus types and languages; Slovenian vs. other South Slavic corpora</li>
@@ -46,12 +87,6 @@ footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:v
   </ul>
   <p class="muted">The reports show aggregated numbers only. They will be extended with further analyses over time,
     developed with the help of Claude (Anthropic).</p>
-
-  <h2>Reports</h2>
-  <ul class="reports">
-    <li><a href="2025-26/"><b>December 2025 – November 2026</b><span class="new">latest →</span></a></li>
-    <li><a href="2024-25/"><b>December 2024 – November 2025</b><span>2024-25 →</span></a></li>
-  </ul>
 
   <footer>
     CLARIN.SI, the Slovenian research infrastructure for language resources and technology ·
