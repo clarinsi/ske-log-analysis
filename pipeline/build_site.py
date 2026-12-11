@@ -251,7 +251,8 @@ for i, p in enumerate(periods):
     else:
         lab = p
     tag = 'latest' if i == 0 else p
-    items.append(f'    <li><a href="{p}/"><b>{lab}</b><span{" class=\"new\"" if i == 0 else ""}>{tag} →</span></a></li>')
+    cls = ' class="new"' if i == 0 else ''
+    items.append(f'    <li><a href="{p}/"><b>{lab}</b><span{cls}>{tag} →</span></a></li>')
 landing = open(os.path.join(CFG.HERE, 'landing.html'), encoding='utf-8').read().replace('{{REPORT_LIST}}', '\n'.join(items)).replace('{{YOY}}', yoy_html()).replace('{{CONC}}', conc_html())
 open(os.path.join(CFG.SITE_ROOT, 'index.html'), 'w', encoding='utf-8').write(landing)
 shutil.copyfile(os.path.join(CFG.HERE, 'clarinsi-logo.png'), os.path.join(CFG.SITE_ROOT, 'clarinsi-logo.png'))
