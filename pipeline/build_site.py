@@ -4,7 +4,7 @@ The report is static: open it through a web server (GitHub Pages, or `python -m 
 Also writes site/index.html with links to every period built so far.
 """
 import sys, os, json, glob, shutil, datetime as D
-import pandas as pd
+import pandas as pd, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config as CFG
 
@@ -137,6 +137,110 @@ def yoy_html():
   <ul class="hl">{''.join(f'<li>{h}</li>' for h in hl)}</ul>
 </section>"""
 
+# ---- Comparison of the three concordancers (needs work/compare/out from compare.py) ----
+def conc_html():
+    import html as H, json as J
+    cdir = os.path.join(CFG.HERE, 'work', 'compare', 'out')
+    ps = sorted(p for p in CFG.PERIODS if os.path.exists(os.path.join(CFG.HERE, 'work', p, 'out', 'monthly.csv')))
+    if not ps or not os.path.exists(os.path.join(cdir, 'summary.csv')): return ''
+    b = ps[-1]; a = ps[-2] if len(ps) > 1 else None
+    rd = lambda p, t: pd.read_csv(os.path.join(CFG.HERE, 'work', p, 'out', t + '.csv'))
+    cs = lambda t: pd.read_csv(os.path.join(cdir, t + '.csv'))
+    S, M, TC, TL = cs('summary'), cs('monthly'), cs('top_corpora'), cs('tools')
+    names = {c['corpname']: c['name'] for c in J.load(open(CFG.CORPORA_JSON, encoding='utf-8'))['data']}
+    nm = lambda c: H.escape(str(names.get(c, c)).split(' (')[0])
+    fmt = lambda v: f'{int(round(v)):,}'
+    # ske numbers come from its yearly reports
+    def ske(p):
+        m = rd(p, 'monthly'); info = os.path.join(CFG.HERE, 'work', p, 'extract_info.json')
+        miss = len(J.load(open(info))['missing_log_days']) if os.path.exists(info) else 0
+        a_, b_ = (D.date.fromisoformat(x) for x in CFG.PERIODS[p]); days = (b_ - a_).days + 1 - miss
+        hw = rd(p, 'heatmap_web'); hw = hw[hw.group == 'all']
+        co = rd(p, 'corpora')
+        return dict(web=m.web_queries.sum(), api=m.api_queries.sum(), days=days, web_per_day=m.web_queries.sum() / days,
+                    api_per_day=m.api_queries.sum() / days, web_corpora=(co.web_queries > 0).sum(),
+                    web_night_pct=hw[hw.hour < 6].queries.sum() / hw.queries.sum() * 100)
+    row = lambda c, p: ske(p) if c == 'ske' else (S[(S.conc == c) & (S.period == p)].iloc[0].to_dict() if ((S.conc == c) & (S.period == p)).any() else None)
+    CONC = [('ske', 'ske', 'https://www.clarin.si/ske/', 'NoSketchEngine, open to all, Crystal interface'),
+            ('skelog', 'skelog', 'https://www.clarin.si/skelog/', 'NoSketchEngine with log-in, for restricted corpora and own subcorpora'),
+            ('noske', 'noske', 'https://www.clarin.si/noske/', 'older Bonito interface, still in use')]
+    lab = lambda p: f'{D.date.fromisoformat(CFG.PERIODS[p][0]):%b %Y} – {D.date.fromisoformat(CFG.PERIODS[p][1]):%b %Y}'
+    trs = []
+    for c, title, url, desc in CONC:
+        rb, ra = row(c, b), (row(c, a) if a else None)
+        if rb is None: continue
+        dag = '<sup>†</sup>' if c == 'noske' else ''
+        if ra and ra['web_per_day']:
+            ch = (rb['web_per_day'] - ra['web_per_day']) / ra['web_per_day'] * 100
+            chg = f'<span class="chg {"na" if c == "noske" else ("up" if ch >= 0 else "down")}">{ch:+.0f}%</span>'.replace('-', '−')
+            prev = f'<div class="n">{fmt(ra["web_per_day"])} a year earlier</div>'
+        else: chg, prev = '', ''
+        night = rb['web_night_pct']
+        trs.append(f"""<tr><th><a href="{url}">{title}</a><div class="n">{desc}</div></th>
+<td class="num"><b>{fmt(rb['web_per_day'])}</b>{dag} {chg}{prev}</td>
+<td class="num">{fmt(rb['api_per_day'])}</td><td class="num">{int(rb['web_corpora'])}</td>
+<td class="num{' warn' if night > 15 else ''}">{night:.0f}%</td><td class="num">{int(rb['days'])}</td></tr>""")
+    table = f"""<div class="tw"><table class="ct3"><thead><tr><th></th><th>Web queries<br>per day</th><th>Script queries<br>per day</th>
+<th>Corpora searched<br>on the web</th><th>At night<br>(0–6 h)</th><th>Days<br>with logs</th></tr></thead>
+<tbody>{''.join(trs)}</tbody></table></div>"""
+    # monthly web queries per day, log scale
+    sm = pd.concat([rd(p, 'monthly')[['month', 'web_per_day']].assign(conc='ske') for p in ps] + [M[['conc', 'month', 'web_per_day']]])
+    months = sorted(sm.month.unique())
+    months = [m for m in months if any(CFG.PERIODS[p][0][:7] <= m <= CFG.PERIODS[p][1][:7] for p in ps)]
+    W, Hh, L, R, T, B = 640, 210, 46, 12, 12, 26
+    lo, hi = 1, 10 ** int(np.ceil(np.log10(max(sm.web_per_day.max(), 10))))
+    X = lambda i: L + i * (W - L - R) / max(len(months) - 1, 1)
+    Y = lambda v: T + (Hh - T - B) * (1 - (np.log10(max(v, lo)) - np.log10(lo)) / (np.log10(hi) - np.log10(lo)))
+    grid = ''.join(f'<line x1="{L}" x2="{W - R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" class="g"/><text x="{L - 6}" y="{Y(v) + 4:.1f}" text-anchor="end">{v:,}</text>'
+                   for v in [10 ** k for k in range(0, int(np.log10(hi)) + 1)])
+    mon = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+    xl = ''.join(f'<text x="{X(i):.1f}" y="{Hh - 6}" text-anchor="middle">{mon[int(m[5:]) - 1] if m[5:] in ("12", "03", "06", "09") else ""}{" " + m[2:4] if m[5:] == "12" else ""}</text>' for i, m in enumerate(months))
+    lines = ''
+    for k, (c, *_) in enumerate(CONC):
+        d = dict(zip(sm[sm.conc == c].month, sm[sm.conc == c].web_per_day))
+        segs, cur = [], []
+        for i, m in enumerate(months):
+            if m in d and d[m] > 0: cur.append(f'{X(i):.1f},{Y(d[m]):.1f}')
+            elif cur: segs.append(cur); cur = []
+        if cur: segs.append(cur)
+        lines += ''.join(f'<polyline points="{" ".join(sg)}" class="c{k}"/>' if len(sg) > 1 else f'<circle cx="{sg[0].split(",")[0]}" cy="{sg[0].split(",")[1]}" r="2.5" class="f{k}"/>' for sg in segs)
+    chart = f'<svg viewBox="0 0 {W} {Hh}" role="img" aria-label="Web queries per day by month for the three concordancers">{grid}{xl}{lines}</svg>'
+    leg = ''.join(f'<span><i class="c{k}"></i>{c}</span>' for k, (c, *_) in enumerate(CONC))
+    # top corpora and tool mix per concordancer
+    cols = []
+    for c, *_ in CONC:
+        if c == 'ske':
+            co = rd(b, 'corpora').sort_values('web_queries', ascending=False).head(5)
+            top = [(r.corpus, r.web_share_pct) for r in co.itertuples()]
+            tl = rd(b, 'tools'); tl = tl[tl.group == 'all'] if 'group' in tl else tl
+            tools = list(zip(tl.tool, tl.web_queries / tl.web_queries.sum() * 100))
+        else:
+            t = TC[(TC.conc == c) & (TC.period == b)].head(5)
+            top = list(zip(t.corp, t.share))
+            tl = TL[(TL.conc == c) & (TL.period == b)]
+            tools = list(zip(tl.tool, tl.share))
+        if not top: continue
+        mx = max(v for _, v in top)
+        bars = ''.join(f'<li><span class="cn" title="{H.escape(str(k))}">{nm(k)}</span><span class="bar"><i style="width:{v / mx * 100:.0f}%"></i></span><span class="pc">{v:.0f}%</span></li>' for k, v in top)
+        tools = sorted(tools, key=lambda x: -x[1])
+        tm = ' · '.join(f'{H.escape(t)} {v:.0f}%' for t, v in tools if v >= 3)
+        cols.append(f'<div class="col"><h3>{c}{"<sup>†</sup>" if c == "noske" else ""}</h3><ol class="tb">{bars}</ol><div class="n">{tm}</div></div>')
+    nb = row('noske', b)
+    note = (f'<p class="foot"><sup>†</sup> noske is crawled heavily by bots that pose as browsers. Requests without a referer, '
+            f'single browsers with over 300 queries a day and server errors are left out, but no client IPs are available to separate the rest: '
+            f'{nb["web_night_pct"]:.0f}% of its remaining web queries come at night, against {ske(b)["web_night_pct"]:.0f}% for ske, '
+            f'so read its numbers as an upper bound. Its logs also cover only {int(nb["days"])} days of the year; per-day figures use the days with logs. '
+            f'The skelog and noske numbers are computed without client IPs, so repeated queries are grouped by browser only.</p>') if nb else ''
+    return f"""<section class="conc">
+  <h2>Three concordancers, {lab(b)}</h2>
+  <p>CLARIN.SI runs three concordancers on the same corpus collection. Most use goes through <b>ske</b>; the yearly reports below cover ske only.</p>
+{table}
+  <div class="chart"><div class="legend">{leg}</div><div class="ct">Web queries per day, by month (log scale)</div>{chart}</div>
+  <h3 class="sub">Most searched corpora on the web, and what users do</h3>
+  <div class="cols">{''.join(cols)}</div>
+  {note}
+</section>"""
+
 # Landing page listing all periods (template: landing.html)
 periods = sorted((os.path.basename(os.path.dirname(x)) for x in glob.glob(os.path.join(CFG.SITE_ROOT, '*', 'index.html'))), reverse=True)
 items = []
@@ -148,7 +252,7 @@ for i, p in enumerate(periods):
         lab = p
     tag = 'latest' if i == 0 else p
     items.append(f'    <li><a href="{p}/"><b>{lab}</b><span{" class=\"new\"" if i == 0 else ""}>{tag} →</span></a></li>')
-landing = open(os.path.join(CFG.HERE, 'landing.html'), encoding='utf-8').read().replace('{{REPORT_LIST}}', '\n'.join(items)).replace('{{YOY}}', yoy_html())
+landing = open(os.path.join(CFG.HERE, 'landing.html'), encoding='utf-8').read().replace('{{REPORT_LIST}}', '\n'.join(items)).replace('{{YOY}}', yoy_html()).replace('{{CONC}}', conc_html())
 open(os.path.join(CFG.SITE_ROOT, 'index.html'), 'w', encoding='utf-8').write(landing)
 shutil.copyfile(os.path.join(CFG.HERE, 'clarinsi-logo.png'), os.path.join(CFG.SITE_ROOT, 'clarinsi-logo.png'))
 print(f'  report written to {CFG.SITE}')

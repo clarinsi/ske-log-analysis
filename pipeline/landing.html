@@ -45,6 +45,34 @@ footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:v
 i.la{background:#a7a59d}i.lb{background:var(--accent)}
 .da{fill:#a7a59d}.db{fill:var(--accent)}
 ul.hl{padding-left:20px;margin:14px 0 0}ul.hl li{margin:5px 0}
+.tw{overflow-x:auto}
+table.ct3{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px}
+.ct3 th,.ct3 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.ct3 thead th{font-size:12.5px;font-weight:500;color:var(--muted);vertical-align:bottom;line-height:1.3}
+.ct3 thead th:not(:first-child){text-align:right}
+.ct3 tbody th{font-weight:600}.ct3 tbody th a{color:var(--fg)}
+.ct3 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct3 .num b{font-size:17px}
+.ct3 .n,.col .n{font-size:12px;color:var(--muted);font-weight:400;white-space:normal}
+.chg.na{background:var(--line);color:var(--muted)}
+.ct3 .warn{color:#b0451f;font-weight:600}
+@media (prefers-color-scheme: dark){.chg.na{background:var(--line);color:var(--muted)}
+.ct3 .warn{color:#f0a197}}
+.c0{fill:none;stroke:var(--accent);stroke-width:2.5}.c1{fill:none;stroke:#2a9d8f;stroke-width:2}.c2{fill:none;stroke:#d08a2c;stroke-width:2}
+.f0{fill:var(--accent)}.f1{fill:#2a9d8f}.f2{fill:#d08a2c}
+i.c0{background:var(--accent)}i.c1{background:#2a9d8f}i.c2{background:#d08a2c}
+h3.sub{font-size:15px;font-weight:600;margin:22px 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.col{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel)}
+.col h3{margin:0 0 8px;font-size:15px}
+ol.tb{list-style:none;padding:0;margin:0 0 8px}
+ol.tb li{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px;gap:8px;align-items:center;font-size:13.5px;margin:4px 0}
+ol.tb .cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.tb .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+ol.tb .bar i{display:block;height:100%;background:var(--accent)}
+ol.tb .pc{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.col:nth-child(2) .bar i{background:#2a9d8f}.col:nth-child(3) .bar i{background:#d08a2c}
+p.foot{font-size:12.5px;color:var(--muted);margin-top:12px;max-width:none}
 </style>
 </head>
 <body>
@@ -58,6 +86,8 @@ ul.hl{padding-left:20px;margin:14px 0 0}ul.hl li{margin:5px 0}
     who uses them through the web interface and who through scripts, where users come from, when they work,
     and how reliable the service has been.</p>
 {{YOY}}
+
+{{CONC}}
 
   <h2>Reports</h2>
   <ul class="reports">

@@ -31,6 +31,19 @@ python run.py 2025-26 --from aggregate     # recompute tables and page
 python run.py 2025-26 --only build_site    # page only
 ```
 
+### Comparison of the three concordancers (landing page)
+
+The landing page also compares ske with skelog and noske. Their logs go in `skelog/` and
+`noske/` next to the ske logs (same file names). Run, then rebuild the page:
+
+```
+python compare.py                          # 2 minutes; writes work/compare/out/
+python run.py 2025-26 --only build_site
+```
+
+No client IPs exist for skelog and noske; see the top of `compare.py` for the counting rules
+(and why noske's numbers are an upper bound).
+
 Before a new report, refresh the corpus list (types, languages, sizes):
 `python fetch_corpora.py`.
 
